@@ -27,11 +27,11 @@ test("registration copy uses the polished Ark Education wording and Rustam/Usmon
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /Rustam Usmonov/);
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /Ro‘yxatdan o‘tish muvaffaqiyatli yakunlandi/);
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /Ark Education’ning Tarix platformasiga xush kelibsiz!/);
-  assert.match(registrationCompleteText("Rustam", "Usmonov"), /Platformaga kirish/);
+  assert.match(registrationCompleteText("Rustam", "Usmonov"), /<b>Platforma<\/b> tugmasi/);
   assert.doesNotMatch(registrationCompleteText("Rustam", "Usmonov"), /Ilovani ochish/);
 
   assert.match(welcomeText("Rustam"), /Ark Education \| Tarix/);
-  assert.match(welcomeText("Rustam"), /Platformaga kirish/);
+  assert.match(welcomeText("Rustam"), /<b>Platforma<\/b> tugmasi/);
 });
 
 test("registration asks for confirmation before saving the student", async () => {

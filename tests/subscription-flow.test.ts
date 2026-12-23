@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import handler from "../api/telegram/webhook.ts";
 
-test("registration sends a demo offer and only an admin can grant paid access", async (t) => {
+test("registration sends the payment offer and only an admin can grant paid access", async (t) => {
   Object.assign(process.env, {
     TELEGRAM_BOT_TOKEN: "test", ADMIN_TELEGRAM_IDS: "100",
     SUPABASE_URL: "https://db.example.test", SUPABASE_SERVICE_ROLE_KEY: "test",
@@ -48,7 +48,7 @@ test("registration sends a demo offer and only an admin can grant paid access", 
   await callback(200, "registration:confirm");
   const offer = messages.find((message) => message.chat_id === 200);
   assert.match(offer?.text ?? "", /35 000/);
-  assert.deepEqual(offer?.reply_markup?.inline_keyboard[0][0].web_app, { url: "https://app.example.test" });
+  assert.deepEqual(offer?.reply_markup?.inline_keyboard, [[{ text: "💬 To‘lov uchun yozish", url: "https://t.me/rustam_usmon0v" }]]);
   assert.equal(messages.some((message) => message.chat_id === 100), true);
   await callback(200, "sub:paid:200:0");
   assert.equal(subscription?.status, "pending");

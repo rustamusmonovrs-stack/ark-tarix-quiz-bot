@@ -31,7 +31,7 @@ export function registrationLastNameText(firstName: string): string {
   return [
     "✅ Ismingiz qabul qilindi.",
     "",
-    `Ism: <b>${escapeHtml(firstName)}</b>`,
+    `👤 <b>${escapeHtml(firstName)}</b>`,
     "",
     "Endi <b>familiyangizni yozing:</b>",
     "Masalan: <code>Usmonov</code>",
@@ -62,7 +62,7 @@ export function registrationCompleteText(firstName: string, lastName: string): s
     `👤 ${escapeHtml(firstName)} ${escapeHtml(lastName)}`,
     "",
     "Ark Education’ning Tarix platformasiga xush kelibsiz!",
-    "Quyidagi <b>🚀 Platformaga kirish</b> tugmasi orqali davom eting.",
+    "Quyidagi <b>Platforma</b> tugmasi orqali davom eting.",
   ].join("\n");
 }
 
@@ -71,18 +71,18 @@ export function welcomeText(firstName?: string | null): string {
   return [
     "🏛 <b>Ark Education | Tarix</b>",
     "",
-    `👋 Xush kelibsiz, <b>${name}</b>!`,
+    `Xush kelibsiz, <b>${name}</b>!`,
     "",
     "Tarix bo‘yicha testlar, natijalar va reytingni platforma ichida ko‘rishingiz mumkin.",
     "",
-    "Quyidagi <b>🚀 Platformaga kirish</b> tugmasi orqali davom eting 👇",
+    "Quyidagi <b>Platforma</b> tugmasi orqali davom eting.",
   ].join("\n");
 }
 
 export function welcomeMenu(_isAdmin: boolean, webAppUrl?: string): InlineMarkup {
   const button = buildWebAppMenuButton(webAppUrl || getEnv().WEB_APP_URL);
   return inlineKeyboard([[
-    { text: button.text, web_app: button.web_app },
+    { text: `🏛 ${button.text}`, web_app: button.web_app },
   ]]);
 }
 
@@ -113,7 +113,7 @@ export function adminPanelText(role: "super_admin" | "admin"): string {
     "",
     role === "super_admin" ? "👑 Huquq: Super Admin" : "🛡 Huquq: Admin",
     "",
-    "Kerakli bo‘limni tanlang 👇",
+    "Kerakli bo‘limni tanlang.",
   ].join("\n");
 }
 
@@ -122,8 +122,8 @@ export function settingsText(settings: { defaultTimeLimit: number; shuffleQuesti
     "⚙️ <b>QUIZ SOZLAMALARI</b>",
     "",
     `⏱ Standart vaqt: <b>${settings.defaultTimeLimit}s</b>`,
-    `🔀 Savollar aralash: <b>${settings.shuffleQuestions ? "ON" : "OFF"}</b>`,
-    `🔁 Variantlar aralash: <b>${settings.shuffleOptions ? "ON" : "OFF"}</b>`,
+    `🔀 Savollar aralash: <b>${settings.shuffleQuestions ? "yoqilgan" : "o‘chirilgan"}</b>`,
+    `🔁 Variantlar aralash: <b>${settings.shuffleOptions ? "yoqilgan" : "o‘chirilgan"}</b>`,
     "",
     "Bu sozlamalar yangi yaratiladigan testlarga qo‘llanadi.",
   ].join("\n");

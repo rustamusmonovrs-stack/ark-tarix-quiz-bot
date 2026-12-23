@@ -1,4 +1,4 @@
-# ARK Tarix Quiz Bot
+# Ark Education | Tarix — Telegram bot
 
 Telegram history quiz bot for `@ark_tarix_quiz_bot`.
 
@@ -10,7 +10,7 @@ Telegram history quiz bot for `@ark_tarix_quiz_bot`.
 - Bot sends native Telegram quiz polls one by one.
 - Polls close automatically; the next question starts automatically.
 - Student answers, score, speed bonus, leaderboard and analytics are saved in Supabase.
-- Existing ARK database tables are untouched; this app uses only `history_*` tables.
+- Other existing database tables are untouched; this app uses only `history_*` tables.
 
 ## Quiz input
 
@@ -57,6 +57,31 @@ Authorization: Bearer <SETUP_SECRET>
 ```
 
 This registers `/api/telegram/webhook` with Telegram and subscribes to messages, callback queries, polls and poll answers.
+
+## Premium custom emoji
+
+Messages are written with ordinary emoji. `sendMessage` upgrades every emoji that exists in the public
+pack named by `PREMIUM_PACK` (`src/lib/telegram-premium-emoji.ts`) to a Telegram custom emoji: `<tg-emoji>`
+in text, `icon_custom_emoji_id` on inline buttons. The IDs are read from Telegram with `getStickerSet` once
+per server instance; none are stored in the code. If the pack is unavailable or Telegram refuses, the same
+message is sent with ordinary emoji.
+Telegram allows this in ordinary chats only while the **owner of the bot has Telegram Premium**.
+
+A super admin can send `/emoji` to the bot: the bot sends one sample message to that
+admin only, reports whether Telegram accepted the custom emoji and lists the emoji the pack does not have.
+
+## Refreshing the menu button of existing users
+
+Telegram stores the menu button per chat, so a renamed button reaches an existing user only when it
+is set again. The endpoint changes only chats that already have a Web App button and sends no message:
+
+```text
+POST https://YOUR_DOMAIN/api/telegram/refresh-menus            (dry run)
+POST https://YOUR_DOMAIN/api/telegram/refresh-menus?apply=1
+Authorization: Bearer <SETUP_SECRET>
+```
+
+If the response contains `next`, repeat with `&after=<next>`.
 
 ## Local verification
 

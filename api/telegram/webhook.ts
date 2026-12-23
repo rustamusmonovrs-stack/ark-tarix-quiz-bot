@@ -29,6 +29,7 @@ import {
   sendSubscriptionOffer,
   subscriptionState,
 } from "../../src/history/subscriptions.ts";
+import { handleEmojiCheck } from "../../src/history/emoji-check.ts";
 
 function isAuthorizedTelegramRequest(req: any): boolean {
   const env = getEnv();
@@ -54,7 +55,7 @@ async function handleRegistrationMessage(message: any): Promise<boolean> {
       if (access === "pending" || access === "expired") {
         await sendSubscriptionOffer(chatId, access === "expired"
           ? "Obunangiz muddati tugadi."
-          : "Ro‘yxatdan o‘tish arizangiz qabul qilindi.", access === "expired");
+          : "✅ Ro‘yxatdan muvaffaqiyatli o‘tdingiz! Arizangiz super adminga yuborildi.", access === "expired");
         return true;
       }
       await enableWebAppMenuForChat(chatId);
@@ -143,7 +144,8 @@ async function handleRegistrationCallback(callback: any): Promise<boolean> {
     return true;
   }
 
-  const isNewRequest = await requestSubscription(userId);
+  await requestSubscription(userId);
+  const subscription = await getSubscription(userId);
   await upsertHistoryUser({
     telegramUserId: userId,
     telegramUsername: callback.from?.username || null,
@@ -153,9 +155,9 @@ async function handleRegistrationCallback(callback: any): Promise<boolean> {
     lastName,
   });
   await setAdminState(userId, "idle");
-  await answerCallbackQuery(callback.id, "Tasdiqlandi ✅");
-  await sendSubscriptionOffer(chatId, "Ro‘yxatdan o‘tish arizangiz qabul qilindi.");
-  if (isNewRequest) await notifySubscriptionAdmins(userId);
+  await answerCallbackQuery(callback.id, "Tasdiqlandi.");
+  await sendSubscriptionOffer(chatId, "✅ Ro‘yxatdan muvaffaqiyatli o‘tdingiz! Arizangiz super adminga yuborildi.");
+  if (subscription?.status === "pending") await notifySubscriptionAdmins(userId);
   return true;
 }
 
@@ -166,7 +168,8 @@ export default async function handler(req: any, res: any) {
     const update = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
     if (update?.message) {
       if (!isAuthorizedTelegramRequest(req)) return res.status(401).json({ ok: false });
-      const handled = await handleSubscriptionAdmin(update.message, false)
+      const handled = await handleEmojiCheck(update.message)
+        || await handleSubscriptionAdmin(update.message, false)
         || await handleRegistrationMessage(update.message);
       if (handled) return res.status(200).json({ ok: true, registration: true });
     }

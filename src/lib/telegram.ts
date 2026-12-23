@@ -1,31 +1,62 @@
 import { getEnv } from "../config/env.ts";
 import { buildWebAppMenuButton } from "../history/web-app-menu.ts";
+import { loadPremiumEmoji, premiumWasStripped, withPremiumEmoji, type MessagePayload } from "./telegram-premium-emoji.ts";
 
 export class TelegramApiError extends Error {
   method: string;
   description: string;
-  constructor(method: string, description: string) {
+  errorCode?: number;
+  constructor(method: string, description: string, errorCode?: number) {
     super(`Telegram ${method}: ${description}`);
     this.name = "TelegramApiError";
     this.method = method;
     this.description = description;
+    this.errorCode = errorCode;
   }
 }
 
-export async function telegram<T = any>(method: string, payload: Record<string, unknown>): Promise<T> {
+export async function telegram<T = any>(method: string, payload: Record<string, unknown>, timeoutMs?: number): Promise<T> {
   const { TELEGRAM_BOT_TOKEN } = getEnv();
   const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
   });
   const data = await response.json() as any;
-  if (!response.ok || !data.ok) throw new TelegramApiError(method, data.description || `HTTP ${response.status}`);
+  if (!response.ok || !data.ok) throw new TelegramApiError(method, data.description || `HTTP ${response.status}`, data.error_code || response.status);
   return data.result as T;
 }
 
+/** The verified custom emoji of the configured pack; empty while Telegram cannot provide it. */
+export const premiumEmoji = () => loadPremiumEmoji((name) => telegram("getStickerSet", { name }, 3000));
+
+const PREMIUM_RETRY_MS = 10 * 60 * 1000;
+let premiumPausedUntil = 0;
+
+/** After a definite refusal the bot uses plain emoji for a while instead of failing every first try. */
+function pausePremiumEmoji(reason: string) {
+  premiumPausedUntil = Date.now() + PREMIUM_RETRY_MS;
+  console.warn("premium_emoji_unavailable", reason);
+}
+
+/** Sends with premium emoji when possible; the same message with ordinary emoji is the fallback. */
 export async function sendMessage(chatId: number | string, text: string, extra: Record<string, unknown> = {}) {
-  return telegram("sendMessage", { chat_id: chatId, text, ...extra });
+  const plain: MessagePayload = { chat_id: chatId, text, ...extra };
+  const premium = Date.now() >= premiumPausedUntil ? withPremiumEmoji(plain, await premiumEmoji()) : null;
+  if (!premium) return telegram("sendMessage", plain);
+
+  try {
+    const message = await telegram("sendMessage", premium);
+    if (premiumWasStripped(premium, message)) pausePremiumEmoji("stripped");
+    return message;
+  } catch (error) {
+    // Only a 400 proves that nothing was delivered. Timeouts, 403 and 429 are never re-sent here.
+    if (!(error instanceof TelegramApiError) || error.errorCode !== 400) throw error;
+    const message = await telegram("sendMessage", plain);
+    pausePremiumEmoji(error.description);
+    return message;
+  }
 }
 
 export function answerCallbackQuery(callbackQueryId: string, text?: string) {

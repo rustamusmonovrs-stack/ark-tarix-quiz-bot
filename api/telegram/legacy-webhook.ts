@@ -42,9 +42,9 @@ async function showAdminPanel(chatId: number, access: AdminAccess) {
 
 async function showQuizPreview(chatId: number, quizId: number) {
   const quiz = await getQuiz(quizId);
-  if (!quiz || quiz.status === "archived") return sendMessage(chatId, "Quiz topilmadi.");
+  if (!quiz || quiz.status === "archived") return sendMessage(chatId, "⚠️ Quiz topilmadi.");
   return sendMessage(chatId,
-    `✅ <b>TEST TAYYOR</b>\n\n📘 ${escapeHtml(quiz.title)}\n❓ ${quiz.question_count} ta savol\n⏱ ${quiz.default_time_limit} soniya\n🔀 Savollar: ${quiz.shuffle_questions ? "ON" : "OFF"}\n🔁 Variantlar: ${quiz.shuffle_options ? "ON" : "OFF"}`,
+    `✅ <b>TEST TAYYOR</b>\n\n📘 ${escapeHtml(quiz.title)}\n❓ ${quiz.question_count} ta savol\n⏱ ${quiz.default_time_limit} soniya\n🔀 Savollar: ${quiz.shuffle_questions ? "aralash" : "tartibda"}\n🔁 Variantlar: ${quiz.shuffle_options ? "aralash" : "tartibda"}`,
     { parse_mode: "HTML", ...inlineKeyboard([
       [{ text: "👁 Savollarni ko‘rish", callback_data: encodeAdminCallback("preview", quizId) }],
       [{ text: "👥 Guruhni tanlash", callback_data: encodeAdminCallback("groups", quizId) }],
@@ -68,7 +68,7 @@ async function showManageQuizzes(chatId: number) {
   }]);
   rows.push([{ text: "➕ Test qo‘shish", callback_data: "panel:newquiz" }]);
   rows.push([{ text: "⬅️ Admin panel", callback_data: "panel:home" }]);
-  return sendMessage(chatId, `📚 <b>TESTLAR</b>\n\nJami ko‘rsatilmoqda: ${quizzes.length}\nTestni boshqarish uchun tanlang 👇`, {
+  return sendMessage(chatId, `📚 <b>TESTLAR</b>\n\nJami ko‘rsatilmoqda: ${quizzes.length}\nTestni boshqarish uchun tanlang.`, {
     parse_mode: "HTML",
     ...inlineKeyboard(rows),
   });
@@ -77,7 +77,7 @@ async function showManageQuizzes(chatId: number) {
 async function showChooseGroups(chatId: number, quizId: number) {
   const groups = await listGroups();
   if (!groups.length) {
-    return sendMessage(chatId, "Hali guruh ro‘yxatdan o‘tmagan. Botni guruhga qo‘shib, guruh ichida /registergroup yuboring.", inlineKeyboard([
+    return sendMessage(chatId, "👥 Hali guruh ro‘yxatdan o‘tmagan. Botni guruhga qo‘shib, guruh ichida /registergroup yuboring.", inlineKeyboard([
       [{ text: "⬅️ Testga qaytish", callback_data: encodeAdminCallback("open", quizId) }],
     ]));
   }
@@ -122,7 +122,7 @@ async function showResults(chatId: number) {
 
 async function showResultDetail(chatId: number, sessionId: number) {
   const detail = await getResultDetail(sessionId);
-  if (!detail) return sendMessage(chatId, "Natija topilmadi.");
+  if (!detail) return sendMessage(chatId, "⚠️ Natija topilmadi.");
   const leaderboard = detail.leaderboard.slice(0, 10).map((row, index) => {
     const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${row.rank}.`;
     return `${medal} ${escapeHtml(row.displayName)} — <b>${row.score}</b> · ✅ ${row.correctCount} · ❌ ${row.wrongCount}`;
@@ -196,8 +196,8 @@ async function showSettings(chatId: number) {
     ...inlineKeyboard([
       timeButtons.slice(0, 3),
       timeButtons.slice(3),
-      [{ text: `🔀 Savollar ${settings.shuffleQuestions ? "ON ✅" : "OFF"}`, callback_data: "panel:settings-toggleq" }],
-      [{ text: `🔁 Variantlar ${settings.shuffleOptions ? "ON ✅" : "OFF"}`, callback_data: "panel:settings-toggleo" }],
+      [{ text: `🔀 Savollar aralash: ${settings.shuffleQuestions ? "yoqilgan" : "o‘chirilgan"}`, callback_data: "panel:settings-toggleq" }],
+      [{ text: `🔁 Variantlar aralash: ${settings.shuffleOptions ? "yoqilgan" : "o‘chirilgan"}`, callback_data: "panel:settings-toggleo" }],
       [{ text: "⬅️ Admin panel", callback_data: "panel:home" }],
     ]),
   });
@@ -205,9 +205,9 @@ async function showSettings(chatId: number) {
 
 async function showPublicAbout(chatId: number) {
   return sendMessage(chatId, [
-    "ℹ️ <b>ARK TARIX QUIZ BOT</b>",
+    "ℹ️ <b>Ark Education | Tarix</b>",
     "",
-    "🏛 Tarix fanidan guruh quizlarini tez va tartibli o‘tkazish uchun yaratilgan.",
+    "Tarix fanidan guruh quizlarini tez va tartibli o‘tkazish uchun yaratilgan.",
     "⚡ Har savol vaqt bilan beriladi.",
     "🏆 Quiz tugaganda guruh leaderboardi chiqadi.",
     "💾 Natijalar bazada saqlanadi.",
@@ -243,7 +243,7 @@ async function handleMessage(message: any, access: AdminAccess, superAdminIds: S
 
   if (text.startsWith("/registergroup")) {
     if (!access.isAdmin) return sendMessage(chatId, "⛔️ Bu buyruq faqat admin uchun.");
-    if (!["group", "supergroup"].includes(message.chat.type)) return sendMessage(chatId, "Bu buyruqni Telegram guruh ichida yuboring.");
+    if (!["group", "supergroup"].includes(message.chat.type)) return sendMessage(chatId, "👥 Bu buyruqni Telegram guruh ichida yuboring.");
     const group = await registerGroup(chatId, message.chat.title || `Guruh ${chatId}`);
     return sendMessage(chatId, `✅ Guruh ro‘yxatdan o‘tdi: <b>${escapeHtml(group.title)}</b>`, { parse_mode: "HTML" });
   }
@@ -378,14 +378,14 @@ async function handleCallback(callback: any, access: AdminAccess, superAdminIds:
   }
 
   const parsed = decodeAdminCallback(data);
-  if (!parsed) return sendMessage(chatId, "Noma’lum amal.");
+  if (!parsed) return sendMessage(chatId, "⚠️ Noma’lum amal.");
 
   if (parsed.action === "open") return showQuizPreview(chatId, parsed.quizId);
   if (parsed.action === "preview") {
     const questions = await getQuizQuestions(parsed.quizId);
     const text = questions.map((q) => `${q.position}. ${q.question_text}\nA) ${q.option_a}\nB) ${q.option_b}\nC) ${q.option_c}\nD) ${q.option_d}\n✅ ${q.correct_option}`).join("\n\n");
     for (let i = 0; i < text.length; i += 3800) await sendMessage(chatId, text.slice(i, i + 3800));
-    return sendMessage(chatId, "⬅️ Testga qaytish", inlineKeyboard([[{ text: "📘 Test", callback_data: encodeAdminCallback("open", parsed.quizId) }]]));
+    return sendMessage(chatId, "Testni boshqarishga qaytish:", inlineKeyboard([[{ text: "📘 Test", callback_data: encodeAdminCallback("open", parsed.quizId) }]]));
   }
   if (parsed.action === "groups") return showChooseGroups(chatId, parsed.quizId);
   if (parsed.action === "times") return showTimes(chatId, parsed.quizId);
@@ -400,7 +400,7 @@ async function handleCallback(callback: any, access: AdminAccess, superAdminIds:
     const quiz = await getQuiz(parsed.quizId);
     const groups = await listGroups();
     const group = groups.find((g) => Number(g.id) === groupId);
-    if (!quiz || !group) return sendMessage(chatId, "Quiz yoki guruh topilmadi.");
+    if (!quiz || !group) return sendMessage(chatId, "⚠️ Quiz yoki guruh topilmadi.");
     return sendMessage(chatId, `✅ <b>BOSHLASHGA TAYYOR</b>\n\n👥 ${escapeHtml(group.title)}\n📘 ${escapeHtml(quiz.title)}\n⏱ ${quiz.default_time_limit}s`, {
       parse_mode: "HTML",
       ...inlineKeyboard([
@@ -420,7 +420,7 @@ async function handleCallback(callback: any, access: AdminAccess, superAdminIds:
   }
   if (parsed.action === "delete_confirm") {
     const quiz = await getQuiz(parsed.quizId);
-    if (!quiz) return sendMessage(chatId, "Quiz topilmadi.");
+    if (!quiz) return sendMessage(chatId, "⚠️ Quiz topilmadi.");
     return sendMessage(chatId, `🗑 <b>TESTNI O‘CHIRISH</b>\n\n📘 ${escapeHtml(quiz.title)}\n\n⚠️ Test ro‘yxatdan olib tashlanadi, lekin eski quiz natijalari bazada saqlanib qoladi.`, {
       parse_mode: "HTML",
       ...inlineKeyboard([
