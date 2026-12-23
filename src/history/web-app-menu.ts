@@ -1,3 +1,6 @@
+/** Telegram's MenuButtonWebApp has no icon field, so the permanent menu button is text only. */
+export const PLATFORM_LABEL = "Platforma";
+
 export type WebAppMenuButton = {
   type: "web_app";
   text: string;
@@ -11,7 +14,7 @@ export function buildWebAppMenuButton(webAppUrl: string): WebAppMenuButton {
   }
   return {
     type: "web_app",
-    text: "🚀 Platformaga kirish",
+    text: PLATFORM_LABEL,
     web_app: { url: normalized },
   };
 }

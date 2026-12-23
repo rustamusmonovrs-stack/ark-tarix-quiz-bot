@@ -35,7 +35,7 @@ test("public welcome stays simple while admin panel remains available through ad
   assert.match(welcome, /platforma/i);
   assert.deepEqual(welcomeMenu(false, url), {
     reply_markup: {
-      inline_keyboard: [[{ text: "🚀 Platformaga kirish", web_app: { url } }]],
+      inline_keyboard: [[{ text: "🏛 Platforma", web_app: { url } }]],
     },
   });
   assert.deepEqual(welcomeMenu(true, url), welcomeMenu(false, url));

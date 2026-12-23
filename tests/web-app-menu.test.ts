@@ -6,13 +6,13 @@ test("Telegram Web App menu button uses the configured HTTPS app URL", async () 
   const { buildWebAppMenuButton } = await import("../src/history/web-app-menu.ts");
   assert.deepEqual(buildWebAppMenuButton("https://tarix-app.vercel.app"), {
     type: "web_app",
-    text: "🚀 Platformaga kirish",
+    text: "Platforma",
     web_app: { url: "https://tarix-app.vercel.app" },
   });
   assert.throws(() => buildWebAppMenuButton("http://localhost:3000"), /HTTPS/);
 });
 
-test("runtime env defaults WEB_APP_URL to the deployed ARK Tarix app", async () => {
+test("runtime env defaults WEB_APP_URL to the deployed web app", async () => {
   process.env.TELEGRAM_BOT_TOKEN = "123:abc";
   process.env.ADMIN_TELEGRAM_IDS = "1";
   process.env.SUPABASE_URL = "https://example.supabase.co";
