@@ -95,7 +95,7 @@ export async function notifySubscriptionAdmins(userId: number) {
 const backButton = { text: "🛠 Admin menyusi", callback_data: "sub:menu" };
 
 async function showAdminMenu(chatId: number) {
-  await sendMessage(chatId, "🛠 <b>Tarix · Super admin</b>\n\nArizalar, obunalar va o‘quvchi profillarini boshqaring.", {
+  await sendMessage(chatId, "🛠 <b>Ark Education | Tarix</b>\nSuper admin menyusi\n\nArizalar, obunalar va o‘quvchi profillarini boshqaring.", {
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: [
       [{ text: "📥 Yangi arizalar", callback_data: "sub:list:pending:0" }],
