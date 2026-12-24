@@ -193,7 +193,6 @@ test("the bot writes only registered emoji, apart from the three quiz medals", a
       // Labelled buttons: a registered emoji first, and never a second one.
       for (const [, label] of source.matchAll(/text: ["`]([^"`]+)["`], (?:callback_data|web_app|url):/g)) {
         const found = label.match(/\p{Extended_Pictographic}/gu) ?? [];
-        if (label === "Keyingi" || /^\$?\{?n\}?/.test(label)) continue;
         assert.equal(found.length, 1, `${file}: ${label}`);
         assert.ok(label.startsWith(found[0]), `${file}: ${label}`);
       }

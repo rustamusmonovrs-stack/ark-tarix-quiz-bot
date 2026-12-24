@@ -201,7 +201,7 @@ export async function handleSubscriptionAdmin(update: any, isCallback: boolean) 
       reply_markup: { inline_keyboard: [
         ...visible.map((user) => [{ text: `👤 ${user.first_name} ${user.last_name}`, callback_data: `sub:profile:${user.telegram_user_id}` }]),
         ...(offset > 0 ? [[{ text: "⬅️ Oldingi", callback_data: `sub:list:${section}:${Math.max(0, offset - 5)}` }]] : []),
-        ...(rows.length > 5 ? [[{ text: "Keyingi", callback_data: `sub:list:${section}:${offset + 5}` }]] : []),
+        ...(rows.length > 5 ? [[{ text: "👥 Keyingi", callback_data: `sub:list:${section}:${offset + 5}` }]] : []),
         [backButton],
       ] },
     });

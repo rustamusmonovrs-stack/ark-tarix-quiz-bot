@@ -99,8 +99,8 @@ async function showGroupsPanel(chatId: number) {
 
 async function showTimes(chatId: number, quizId: number) {
   return sendMessage(chatId, "🕒 Har bir savol uchun vaqtni tanlang:", inlineKeyboard([
-    ALLOWED_QUIZ_TIMES.slice(0, 3).map((n) => ({ text: `${n}s`, callback_data: encodeAdminCallback("time", quizId, String(n)) })),
-    ALLOWED_QUIZ_TIMES.slice(3).map((n) => ({ text: `${n}s`, callback_data: encodeAdminCallback("time", quizId, String(n)) })),
+    ALLOWED_QUIZ_TIMES.slice(0, 3).map((n) => ({ text: `🕒 ${n}s`, callback_data: encodeAdminCallback("time", quizId, String(n)) })),
+    ALLOWED_QUIZ_TIMES.slice(3).map((n) => ({ text: `🕒 ${n}s`, callback_data: encodeAdminCallback("time", quizId, String(n)) })),
     [{ text: "⬅️ Testga qaytish", callback_data: encodeAdminCallback("open", quizId) }],
   ]));
 }
@@ -188,7 +188,7 @@ async function showAdmins(chatId: number, access: AdminAccess, superAdminIds: Se
 async function showSettings(chatId: number) {
   const settings = await getSettings();
   const timeButtons = ALLOWED_QUIZ_TIMES.map((n) => ({
-    text: `${settings.defaultTimeLimit === n ? "✅ " : ""}${n}s`,
+    text: `${settings.defaultTimeLimit === n ? "✅ " : "🕒 "}${n}s`,
     callback_data: `panel:settings-time:${n}`,
   }));
   return sendMessage(chatId, settingsText(settings), {
