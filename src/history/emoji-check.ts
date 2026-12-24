@@ -1,48 +1,63 @@
 import { getEnv } from "../config/env.ts";
-import { premiumEmoji, sendMessage, telegram, TelegramApiError } from "../lib/telegram.ts";
-import { PREMIUM_PACK, premiumWasStripped, withPremiumEmoji, type MessagePayload } from "../lib/telegram-premium-emoji.ts";
+import { getCustomEmojiStickers, telegram, TelegramApiError } from "../lib/telegram.ts";
+import { checkPremiumEmoji, PREMIUM_EMOJI, toPremiumMap, withPremiumEmoji, type MessagePayload } from "../lib/telegram-premium-emoji.ts";
 
-/** Every emoji used by the bot and by the web app's notifications. */
-export const USED_EMOJI = [..."🏛✅❌⚠⛔✏👤👥👑🛡🛠⚙🏠➕➖📚📘📖📊🏆🥇🥈🥉🏁🎯💡🔎🔔📅⏳⏰⏱🔒💳🎓🗑📥📋📝💬🚀⚡ℹ❓🆔👁💾🔀🔁⬅➡"];
+type SentMessage = {
+  entities?: Array<{ type?: string; custom_emoji_id?: string }>;
+  reply_markup?: { inline_keyboard?: Array<Array<{ icon_custom_emoji_id?: string }>> };
+};
 
-/** `/emoji`: super admins only. Shows whether Telegram really renders this bot's custom emoji. */
+/** `/emoji`: super admins only. Checks the registry with Telegram and shows what this bot really renders. */
 export async function handleEmojiCheck(message: any): Promise<boolean> {
   if (message?.chat?.type !== "private" || String(message?.text ?? "").trim() !== "/emoji") return false;
   if (!getEnv().ADMIN_TELEGRAM_IDS.has(String(message?.from?.id))) return false;
   const chatId = Number(message.chat.id);
+  // Always sent directly, not through sendMessage, so that a fallback cannot hide the result.
+  const report = (lines: string[]) => telegram("sendMessage", { chat_id: chatId, text: lines.join("\n") });
 
-  const pack = await premiumEmoji();
-  const missing = USED_EMOJI.filter((emoji) => !pack[emoji]);
-  const covered = USED_EMOJI.filter((emoji) => pack[emoji]);
-  if (!covered.length) {
-    await sendMessage(chatId, `⚠️ ${PREMIUM_PACK} paketini Telegram’dan o‘qib bo‘lmadi. Bot oddiy emoji ishlatmoqda.`);
+  let check: Awaited<ReturnType<typeof checkPremiumEmoji>>;
+  try {
+    check = await checkPremiumEmoji(getCustomEmojiStickers);
+  } catch (error) {
+    await report([
+      "⚠️ Telegram ID’larni tekshirib bermadi. Bot vaqtincha oddiy emoji ishlatadi.",
+      ...(error instanceof TelegramApiError ? [error.description] : []),
+    ]);
     return true;
   }
-
-  // Sent directly, not through sendMessage, so that a fallback cannot hide the result.
+  const { valid, invalid } = check;
+  const summary = [
+    `Haqiqiy ID: ${valid.length}/${PREMIUM_EMOJI.length}`,
+    `Ishlamayotgan ID: ${invalid.length}`,
+    ...invalid.map(([emoji, id, meaning]) => `${emoji} ${id} · ${meaning}`),
+  ];
   const sample = withPremiumEmoji({
     chat_id: chatId,
     parse_mode: "HTML",
-    text: `<b>Ark Education | Tarix</b>\n\nPremium emoji namunasi:\n${covered.join(" ")}`,
-    reply_markup: { inline_keyboard: [[{ text: `${covered[0]} Admin menyusi`, callback_data: "sub:menu" }]] },
-  } satisfies MessagePayload, pack)!;
-  let verdict: string;
+    text: ["🏛️ <b>Ark Education | Tarix</b>", "", ...PREMIUM_EMOJI.map(([emoji, , meaning]) => `${emoji} ${meaning}`)].join("\n"),
+    reply_markup: { inline_keyboard: [[{ text: "⚙️ Admin menyusi", callback_data: "sub:menu" }]] },
+  } satisfies MessagePayload, toPremiumMap(valid));
+  if (!sample) {
+    await report(["⚠️ Bitta ham ID tasdiqlanmadi. Bot oddiy emoji ishlatadi.", ...summary]);
+    return true;
+  }
+
   try {
-    const sent = await telegram("sendMessage", sample);
-    verdict = premiumWasStripped(sample, sent)
-      ? "⚠️ Telegram premium emoji’ni olib tashladi. Bot egasining akkauntida Telegram Premium faol bo‘lishi kerak."
-      : "✅ Telegram premium emoji’ni qabul qildi.";
+    const sent = await telegram<SentMessage>("sendMessage", sample);
+    const rendered = new Set(sent.entities?.filter((entity) => entity.type === "custom_emoji").map((entity) => entity.custom_emoji_id));
+    const shown = valid.filter(([, id]) => rendered.has(id)).length;
+    const icon = sent.reply_markup?.inline_keyboard?.[0]?.[0]?.icon_custom_emoji_id;
+    await report([
+      shown === valid.length ? "✅ Telegram barcha premium emoji’ni qabul qildi."
+        : shown ? "⚠️ Telegram premium emoji’ning bir qismini olib tashladi."
+        : "⚠️ Telegram premium emoji’ni olib tashladi. Bot egasining akkauntida Telegram Premium faol bo‘lishi kerak.",
+      ...summary,
+      `Xabarda ko‘ringan: ${shown}/${valid.length}`,
+      `Tugma ikonkasi: ${icon ? "qabul qilindi" : "Telegram javobida ko‘rinmadi"}`,
+    ]);
   } catch (error) {
     if (!(error instanceof TelegramApiError)) throw error;
-    verdict = `⚠️ Telegram rad etdi: ${error.description}`;
+    await report([`⚠️ Telegram rad etdi: ${error.description}`, ...summary]);
   }
-  await telegram("sendMessage", {
-    chat_id: chatId,
-    text: [
-      verdict,
-      `Paket: ${PREMIUM_PACK} · ${covered.length}/${USED_EMOJI.length}`,
-      ...(missing.length ? [`Paketda yo‘q, oddiy qoladi: ${missing.join(" ")}`] : []),
-    ].join("\n"),
-  });
   return true;
 }

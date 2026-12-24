@@ -28,8 +28,10 @@ export async function telegram<T = any>(method: string, payload: Record<string, 
   return data.result as T;
 }
 
-/** The verified custom emoji of the configured pack; empty while Telegram cannot provide it. */
-export const premiumEmoji = () => loadPremiumEmoji((name) => telegram("getStickerSet", { name }, 3000));
+export const getCustomEmojiStickers = (custom_emoji_ids: string[]) => telegram("getCustomEmojiStickers", { custom_emoji_ids }, 3000);
+
+/** The registered custom emoji that Telegram confirmed; empty while it cannot be asked. */
+export const premiumEmoji = () => loadPremiumEmoji(getCustomEmojiStickers);
 
 const PREMIUM_RETRY_MS = 10 * 60 * 1000;
 let premiumPausedUntil = 0;

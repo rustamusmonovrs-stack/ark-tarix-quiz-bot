@@ -6,13 +6,11 @@ test("public welcome shows a visible Web App button and no public/admin menu clu
   const text = welcomeText("Rustam");
   const url = "https://ark-tarix-web-app.vercel.app";
 
-  assert.match(text, /Xush kelibsiz, <b>Rustam<\/b>/);
-  assert.match(text, /platforma/i);
-  assert.doesNotMatch(text, /Quyidagi menyudan/);
+  assert.equal(text, "🏛️ <b>Ark Education | Tarix</b>\n\n👋 Xush kelibsiz, Rustam!\n\nTarixdan bilimingizni mustahkamlang va natijalaringizni kuzatib boring.");
   assert.deepEqual(welcomeMenu(false, url), {
     reply_markup: {
       inline_keyboard: [[
-        { text: "🏛 Platforma", web_app: { url } },
+        { text: "🚀 Platforma", web_app: { url } },
       ]],
     },
   });
@@ -28,9 +26,9 @@ test("welcome button uses configured WEB_APP_URL when webhook calls welcomeMenu 
 
   const { welcomeMenu } = await import("../src/history/ui.ts");
   const markup = welcomeMenu(false);
-  assert.equal(markup.reply_markup.inline_keyboard[0][0].text, "🏛 Platforma");
+  assert.equal(markup.reply_markup.inline_keyboard[0][0].text, "🚀 Platforma");
   assert.deepEqual(markup.reply_markup.inline_keyboard[0][0], {
-    text: "🏛 Platforma",
+    text: "🚀 Platforma",
     web_app: { url: "https://ark-tarix-web-app.vercel.app" },
   });
 });

@@ -48,7 +48,7 @@ test("registration sends the payment offer and only an admin can grant paid acce
   await callback(200, "registration:confirm");
   const offer = messages.find((message) => message.chat_id === 200);
   assert.match(offer?.text ?? "", /35 000/);
-  assert.deepEqual(offer?.reply_markup?.inline_keyboard, [[{ text: "💬 To‘lov uchun yozish", url: "https://t.me/rustam_usmon0v" }]]);
+  assert.deepEqual(offer?.reply_markup?.inline_keyboard, [[{ text: "💳 To‘lov uchun yozish", url: "https://t.me/rustam_usmon0v" }]]);
   assert.equal(messages.some((message) => message.chat_id === 100), true);
   await callback(200, "sub:paid:200:0");
   assert.equal(subscription?.status, "pending");

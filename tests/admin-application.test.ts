@@ -34,8 +34,8 @@ test("compact application card, exact buttons and a deletion that needs confirma
 
   await notifySubscriptionAdmins(200);
   assert.equal(plain(messages[0].text), [
-    "📥 <b>Yangi a’zo arizasi</b>", "", "👤 <b>Ali &lt;Vali&gt;</b>", "🆔 <code>200</code>",
-    "📅 Ariza: 01.01.2027, 00:05", "⏳ Tasdiq kutilmoqda",
+    "🏛️ <b>Ark Education | Tarix</b>", "", "📥 <b>Yangi a’zolik arizasi</b>", "", "👤 Ali &lt;Vali&gt;",
+    "🆔 Telegram ID: <code>200</code>", "📅 Ariza sanasi: 01.01.2027", "🕒 Vaqti: 00:05", "🔒 Holat: Tasdiqlash kutilmoqda",
   ].join("\n"));
   assert.deepEqual(buttons(messages[0]), [
     ["1 oylik obunani tasdiqlash", "sub:paid:200:0"],
@@ -66,7 +66,7 @@ test("brand is written only as Ark Education | Tarix in user-facing sources", as
     const base = new URL(dir, import.meta.url);
     for (const file of (await readdir(base, { recursive: true })).filter((name) => name.endsWith(".ts"))) {
       const source = await readFile(new URL(file, base), "utf8");
-      assert.doesNotMatch(source, /ARK Education|ARK Tarix|ARK TARIX|Platformaga kirish/, file);
+      assert.doesNotMatch(source, /ARK Education|Ark Education’|ARK Tarix|ARK TARIX|Platformaga kirish/, file);
     }
   }
 });

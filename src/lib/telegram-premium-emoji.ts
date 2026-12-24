@@ -9,12 +9,45 @@
  * This file is identical in ark-tarix-quiz-bot (src/lib) and ark-tarix-web-app (lib).
  */
 
-/** Public custom emoji pack: https://t.me/addemoji/NewsEmoji. One pack keeps the icon style uniform. */
-export const PREMIUM_PACK = "NewsEmoji";
+/**
+ * The icon registry, chosen by the project owner: [emoji, custom_emoji_id, meaning].
+ * IDs are strings because they exceed Number.MAX_SAFE_INTEGER. Do not replace them without the owner.
+ */
+export const PREMIUM_EMOJI: ReadonlyArray<readonly [emoji: string, id: string, meaning: string]> = [
+  ["🏛️", "5359778044745622115", "Ark Education | Tarix"],
+  ["🚀", "5445284980978621387", "Platforma"],
+  ["👋", "5472055112702629499", "Salomlashish"],
+  ["👤", "5258011929993026890", "O‘quvchi profili"],
+  ["🆔", "5974526806995242353", "Telegram ID"],
+  ["📥", "5433811242135331842", "Yangi arizalar"],
+  ["💳", "5445353829304387411", "Obunalar"],
+  ["🎓", "5375163339154399459", "Markaz o‘quvchilari"],
+  ["⏳", "5451732530048802485", "Tugayotgan obunalar"],
+  ["🔍", "5188217332748527444", "Qidirish"],
+  ["🗑️", "5271851165024271824", "O‘chirish"],
+  ["⚙️", "5258096772776991776", "Admin menyusi"],
+  ["✅", "5190943275476886830", "Tasdiqlash"],
+  ["❌", "5242215714588229102", "Bekor qilish"],
+  ["⬅️", "5258236805890710909", "Orqaga"],
+  ["📅", "4949999733339849963", "Sana"],
+  ["🕒", "5778605968208170641", "Vaqt"],
+  ["🔒", "5258476306152038031", "A’zolik holati"],
+  ["📚", "5373098009640836781", "Kitoblar"],
+  ["📝", "5343978277402855635", "Test ishlash"],
+  ["🎯", "5350460637182993292", "Maqsad"],
+  ["🏆", "4949508736973538226", "Reyting"],
+  ["📊", "5458905456145612048", "Natijalar"],
+  ["🔔", "5334786854115879200", "Bildirishnomalar"],
+  ["📢", "5771695636411847302", "Yangi test e’loni"],
+  ["🔥", "4949839436570428466", "Faollik"],
+  ["⚡", "5242373670600477647", "Motivatsiya"],
+  ["⚠️", "5213181173026533794", "Ogohlantirish"],
+  ["👥", "5258513401784573443", "O‘quvchilar"],
+  ["💎", "5460762788982961806", "Premium obuna"],
+];
 
 /** Emoji (without U+FE0F) to custom_emoji_id. */
 export type PremiumEmoji = Readonly<Record<string, string>>;
-type PackSticker = { type?: string; emoji?: string; custom_emoji_id?: string };
 
 type Button = { text: string } & Record<string, unknown>;
 export type MessagePayload = { text: string; parse_mode?: string; reply_markup?: { inline_keyboard?: Button[][] } } & Record<string, unknown>;
@@ -22,35 +55,46 @@ export type MessagePayload = { text: string; parse_mode?: string; reply_markup?:
 const bare = (emoji: string) => emoji.replace(/\uFE0F/g, "");
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** Bot API getCustomEmojiStickers for these ids. */
+export type StickerLookup = (customEmojiIds: string[]) => Promise<unknown>;
+
+/** Asks Telegram about every registered ID. Telegram leaves unknown IDs out of its answer. */
+export async function checkPremiumEmoji(lookup: StickerLookup) {
+  const stickers = await lookup(PREMIUM_EMOJI.map(([, id]) => id));
+  if (!Array.isArray(stickers)) throw new Error("getCustomEmojiStickers returned no list");
+  const known = new Set(stickers.map((sticker: { custom_emoji_id?: unknown }) => sticker?.custom_emoji_id));
+  return {
+    valid: PREMIUM_EMOJI.filter(([, id]) => known.has(id)),
+    invalid: PREMIUM_EMOJI.filter(([, id]) => !known.has(id)),
+  };
+}
+
+export const toPremiumMap = (entries: typeof PREMIUM_EMOJI): PremiumEmoji => Object.fromEntries(entries.map(([emoji, id]) => [bare(emoji), id]));
+
 const RELOAD_AFTER_FAILURE_MS = 10 * 60 * 1000;
 let loaded: PremiumEmoji | null = null;
 let retryAt = 0;
 
 /**
- * IDs always come from Telegram itself (getStickerSet), so an invented or outdated ID cannot be used.
- * The pack is read once per server instance. On failure messages simply keep ordinary emoji.
+ * The registry as confirmed by Telegram, checked once per server instance. An ID that Telegram does not
+ * know keeps its ordinary emoji; if the check itself fails, every message does until the next attempt.
  */
-export async function loadPremiumEmoji(getStickerSet: (name: string) => Promise<unknown>): Promise<PremiumEmoji> {
+export async function loadPremiumEmoji(lookup: StickerLookup): Promise<PremiumEmoji> {
   if (loaded) return loaded;
   if (Date.now() < retryAt) return {};
   try {
-    const set = await getStickerSet(PREMIUM_PACK) as { stickers?: PackSticker[] } | null | undefined;
-    const map: Record<string, string> = {};
-    for (const sticker of Array.isArray(set?.stickers) ? set.stickers : []) {
-      const emoji = bare(sticker.emoji ?? "");
-      if (sticker.type !== "custom_emoji" || !/^\p{Extended_Pictographic}/u.test(emoji)) continue;
-      if (/^\d+$/.test(sticker.custom_emoji_id ?? "")) map[emoji] ??= sticker.custom_emoji_id!;
-    }
-    if (Object.keys(map).length) return loaded = map;
+    const { valid, invalid } = await checkPremiumEmoji(lookup);
+    if (invalid.length) console.warn("premium_emoji_invalid", invalid.map(([, id]) => id).join(","));
+    if (valid.length) return loaded = toPremiumMap(valid);
   } catch {
-    // Fall through: ordinary emoji are used and the pack is tried again later.
+    // Fall through: ordinary emoji are used and the check is repeated later.
   }
   retryAt = Date.now() + RELOAD_AFTER_FAILURE_MS;
-  console.warn("premium_emoji_pack_unavailable");
+  console.warn("premium_emoji_check_failed");
   return {};
 }
 
-/** For tests: forget the pack read by this instance. */
+/** For tests: forget the check made by this instance. */
 export function resetPremiumEmoji() {
   loaded = null;
   retryAt = 0;
