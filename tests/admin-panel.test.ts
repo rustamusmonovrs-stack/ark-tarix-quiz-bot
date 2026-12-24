@@ -40,7 +40,7 @@ test("public welcome stays simple while admin panel remains available through ad
   assert.deepEqual(welcomeMenu(true, url), welcomeMenu(false, url));
 
   const panel = JSON.stringify(adminPanelMenu(true));
-  for (const label of ["➕ Test qo‘shish", "📚 Testlar", "👥 Guruhlar", "🏆 Natijalar", "📊 Statistika", "👑 Adminlar", "⚙️ Sozlamalar", "🏠 Bosh menyu"]) {
+  for (const label of ["📝 Test qo‘shish", "📚 Testlar", "👥 Guruhlar", "🏆 Natijalar", "📊 Statistika", "👤 Adminlar", "⚙️ Sozlamalar", "⬅️ Bosh menyu"]) {
     assert.match(panel, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
 });

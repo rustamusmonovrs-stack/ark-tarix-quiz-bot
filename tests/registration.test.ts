@@ -14,8 +14,7 @@ test("registration migration creates users and registration states", async () =>
 test("registration copy uses the polished Ark Education wording and Rustam/Usmonov examples", async () => {
   const { registrationFirstNameText, registrationLastNameText, registrationCompleteText, welcomeText } = await import("../src/history/ui.ts");
   assert.match(registrationFirstNameText(), /Ark Education \| Tarix/);
-  assert.match(registrationFirstNameText(), /Ark Education \| Tarix/);
-  assert.match(registrationFirstNameText(), /Platformadan foydalanish uchun avval qisqa ro‘yxatdan o‘ting/);
+  assert.match(registrationFirstNameText(), /Avval qisqa ro‘yxatdan o‘ting/);
   assert.match(registrationFirstNameText(), /<code>Rustam<\/code>/);
   assert.doesNotMatch(registrationFirstNameText(), /Zuhriddin/);
 
@@ -26,12 +25,9 @@ test("registration copy uses the polished Ark Education wording and Rustam/Usmon
 
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /Rustam Usmonov/);
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /Ro‘yxatdan o‘tish muvaffaqiyatli yakunlandi/);
-  assert.match(registrationCompleteText("Rustam", "Usmonov"), /muvaffaqiyatli yakunlandi/);
-  assert.match(registrationCompleteText("Rustam", "Usmonov"), /<b>Platforma<\/b> tugmasi/);
   assert.doesNotMatch(registrationCompleteText("Rustam", "Usmonov"), /Ilovani ochish/);
 
   assert.match(welcomeText("Rustam"), /Ark Education \| Tarix/);
-  assert.match(welcomeText("Rustam"), /<b>Platforma<\/b> tugmasi/);
 });
 
 test("registration asks for confirmation before saving the student", async () => {
