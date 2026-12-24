@@ -16,11 +16,9 @@ export function escapeHtml(input: string): string {
 
 export function registrationFirstNameText(): string {
   return [
-    "🏛 <b>Ark Education | Tarix</b>",
+    "🏛️ <b>Ark Education | Tarix</b>",
     "",
-    "Ark Education’ning Tarix platformasiga xush kelibsiz!",
-    "",
-    "Platformadan foydalanish uchun avval qisqa ro‘yxatdan o‘ting.",
+    "👋 Xush kelibsiz! Avval qisqa ro‘yxatdan o‘ting.",
     "",
     "<b>Ismingizni yozing:</b>",
     "Masalan: <code>Rustam</code>",
@@ -51,7 +49,7 @@ export function registrationConfirmationText(firstName: string, lastName: string
 export function registrationConfirmationMenu(): InlineMarkup {
   return inlineKeyboard([[
     { text: "✅ Tasdiqlash", callback_data: "registration:confirm" },
-    { text: "✏️ Tahrirlash", callback_data: "registration:edit" },
+    { text: "📝 Tahrirlash", callback_data: "registration:edit" },
   ]]);
 }
 
@@ -60,36 +58,31 @@ export function registrationCompleteText(firstName: string, lastName: string): s
     "✅ <b>Ro‘yxatdan o‘tish muvaffaqiyatli yakunlandi</b>",
     "",
     `👤 ${escapeHtml(firstName)} ${escapeHtml(lastName)}`,
-    "",
-    "Ark Education’ning Tarix platformasiga xush kelibsiz!",
-    "Quyidagi <b>Platforma</b> tugmasi orqali davom eting.",
   ].join("\n");
 }
 
 export function welcomeText(firstName?: string | null): string {
   const name = escapeHtml(firstName?.trim() || "do‘st");
   return [
-    "🏛 <b>Ark Education | Tarix</b>",
+    "🏛️ <b>Ark Education | Tarix</b>",
     "",
-    `Xush kelibsiz, <b>${name}</b>!`,
+    `👋 Xush kelibsiz, ${name}!`,
     "",
-    "Tarix bo‘yicha testlar, natijalar va reytingni platforma ichida ko‘rishingiz mumkin.",
-    "",
-    "Quyidagi <b>Platforma</b> tugmasi orqali davom eting.",
+    "Tarixdan bilimingizni mustahkamlang va natijalaringizni kuzatib boring.",
   ].join("\n");
 }
 
 export function welcomeMenu(_isAdmin: boolean, webAppUrl?: string): InlineMarkup {
   const button = buildWebAppMenuButton(webAppUrl || getEnv().WEB_APP_URL);
   return inlineKeyboard([[
-    { text: `🏛 ${button.text}`, web_app: button.web_app },
+    { text: `🚀 ${button.text}`, web_app: button.web_app },
   ]]);
 }
 
 export function adminPanelMenu(isSuperAdmin: boolean): InlineMarkup {
   const rows: InlineButton[][] = [
     [
-      { text: "➕ Test qo‘shish", callback_data: "panel:newquiz" },
+      { text: "📝 Test qo‘shish", callback_data: "panel:newquiz" },
       { text: "📚 Testlar", callback_data: "panel:quizzes" },
     ],
     [
@@ -98,10 +91,10 @@ export function adminPanelMenu(isSuperAdmin: boolean): InlineMarkup {
     ],
     [
       { text: "📊 Statistika", callback_data: "panel:stats" },
-      { text: "👑 Adminlar", callback_data: "panel:admins" },
+      { text: "👤 Adminlar", callback_data: "panel:admins" },
     ],
     [{ text: "⚙️ Sozlamalar", callback_data: "panel:settings" }],
-    [{ text: "🏠 Bosh menyu", callback_data: "panel:main" }],
+    [{ text: "⬅️ Bosh menyu", callback_data: "panel:main" }],
   ];
   void isSuperAdmin;
   return inlineKeyboard(rows);
@@ -111,7 +104,7 @@ export function adminPanelText(role: "super_admin" | "admin"): string {
   return [
     "⚙️ <b>ADMIN PANEL</b>",
     "",
-    role === "super_admin" ? "👑 Huquq: Super Admin" : "🛡 Huquq: Admin",
+    role === "super_admin" ? "👤 Huquq: Super Admin" : "👤 Huquq: Admin",
     "",
     "Kerakli bo‘limni tanlang.",
   ].join("\n");
@@ -121,9 +114,9 @@ export function settingsText(settings: { defaultTimeLimit: number; shuffleQuesti
   return [
     "⚙️ <b>QUIZ SOZLAMALARI</b>",
     "",
-    `⏱ Standart vaqt: <b>${settings.defaultTimeLimit}s</b>`,
-    `🔀 Savollar aralash: <b>${settings.shuffleQuestions ? "yoqilgan" : "o‘chirilgan"}</b>`,
-    `🔁 Variantlar aralash: <b>${settings.shuffleOptions ? "yoqilgan" : "o‘chirilgan"}</b>`,
+    `🕒 Standart vaqt: <b>${settings.defaultTimeLimit}s</b>`,
+    `📝 Savollar aralash: <b>${settings.shuffleQuestions ? "yoqilgan" : "o‘chirilgan"}</b>`,
+    `📝 Variantlar aralash: <b>${settings.shuffleOptions ? "yoqilgan" : "o‘chirilgan"}</b>`,
     "",
     "Bu sozlamalar yangi yaratiladigan testlarga qo‘llanadi.",
   ].join("\n");
@@ -141,7 +134,7 @@ export function formatCompletedQuizMessage(input: {
     return `${prefix} ${escapeHtml(row.displayName)} — <b>${row.score}</b> ball`;
   });
   return [
-    "🏁 <b>QUIZ YAKUNLANDI!</b>",
+    "🏆 <b>QUIZ YAKUNLANDI!</b>",
     "",
     `📚 ${escapeHtml(input.quizTitle)}`,
     `👥 ${escapeHtml(input.groupTitle)}`,
@@ -149,6 +142,6 @@ export function formatCompletedQuizMessage(input: {
     "",
     lines.join("\n") || "Hali hech kim javob bermadi.",
     "",
-    "💾 Natijalar bazaga saqlandi.",
+    "✅ Natijalar bazaga saqlandi.",
   ].join("\n");
 }

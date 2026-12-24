@@ -31,11 +31,10 @@ test("public welcome stays simple while admin panel remains available through ad
   const { welcomeText, welcomeMenu, adminPanelMenu } = await import("../src/history/ui.ts");
   const welcome = welcomeText("Rustam");
   const url = "https://ark-tarix-web-app.vercel.app";
-  assert.match(welcome, /Xush kelibsiz, <b>Rustam<\/b>/);
-  assert.match(welcome, /platforma/i);
+  assert.match(welcome, /👋 Xush kelibsiz, Rustam!/);
   assert.deepEqual(welcomeMenu(false, url), {
     reply_markup: {
-      inline_keyboard: [[{ text: "🏛 Platforma", web_app: { url } }]],
+      inline_keyboard: [[{ text: "🚀 Platforma", web_app: { url } }]],
     },
   });
   assert.deepEqual(welcomeMenu(true, url), welcomeMenu(false, url));
@@ -58,7 +57,7 @@ test("completed quiz group message includes podium and persistence note", async 
       { rank: 3, displayName: "Sami", score: 400 },
     ],
   });
-  assert.match(text, /🏁 <b>QUIZ YAKUNLANDI!<\/b>/);
+  assert.match(text, /🏆 <b>QUIZ YAKUNLANDI!<\/b>/);
   assert.match(text, /🥇 Ali — <b>500<\/b> ball/);
   assert.match(text, /🥈 Vali — <b>450<\/b> ball/);
   assert.match(text, /🥉 Sami — <b>400<\/b> ball/);

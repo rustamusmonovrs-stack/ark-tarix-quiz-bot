@@ -47,10 +47,10 @@ export async function requestSubscription(userId: number) {
 export async function sendSubscriptionOffer(chatId: number, intro: string, expired = false) {
   await disableWebAppMenuForChat(chatId);
   const payment = [{
-    text: expired ? "💬 Obunani yangilash" : "💬 To‘lov uchun yozish",
+    text: expired ? "💳 Obunani yangilash" : "💳 To‘lov uchun yozish",
     url: "https://t.me/rustam_usmon0v",
   }];
-  await sendMessage(chatId, `🏛 <b>Ark Education | Tarix</b>\n\n${intro}\n\n${expired ? "🔒 Obunangizni yangilashingiz mumkin." : "⏳ Testlarga kirish super admin tasdig‘idan keyin ochiladi."}\n\n💳 <b>1 oylik obuna — 35 000 so‘m</b>\nBog‘lanish: @rustam_usmon0v`, {
+  await sendMessage(chatId, `🏛️ <b>Ark Education | Tarix</b>\n\n${intro}\n\n${expired ? "🔒 Obunangizni yangilashingiz mumkin." : "⏳ Testlarga kirish super admin tasdig‘idan keyin ochiladi."}\n\n💎 <b>1 oylik obuna — 35 000 so‘m</b>\nBog‘lanish: @rustam_usmon0v`, {
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: [payment] },
   });
@@ -68,15 +68,20 @@ async function showRequest(chatId: number, userId: number, newRegistration = fal
       [{ text: "💳 1 oylik obunani tasdiqlash", callback_data: `sub:paid:${userId}:${version}` }],
       [{ text: "🎓 Markaz o‘quvchisi · Bepul", callback_data: `sub:center:${userId}:${version}` }],
   ] : [];
-  const buttons = { reply_markup: { inline_keyboard: [...approval, [{ text: "🗑 O‘quvchini o‘chirish", callback_data: `sub:remove:${userId}` }], [backButton]] } };
-  const labels = { pending: "⏳ Tasdiq kutilmoqda", expired: "🔒 Obuna tugagan", paid: "✅ Obuna faol", center: "🎓 Markaz o‘quvchisi" };
+  const buttons = { reply_markup: { inline_keyboard: [...approval, [{ text: "🗑️ O‘quvchini o‘chirish", callback_data: `sub:remove:${userId}` }], [backButton]] } };
+  const labels = { pending: "Tasdiqlash kutilmoqda", expired: "Obuna tugagan", paid: "Obuna faol", center: "Markaz o‘quvchisi" };
+  const [date, clock = "—"] = formatTashkent(row?.requested_at ?? user.registered_at).split(", ");
   const details = [
-    newRegistration ? "📥 <b>Yangi a’zo arizasi</b>" : "📋 <b>O‘quvchi profili</b>",
+    "🏛️ <b>Ark Education | Tarix</b>",
     "",
-    `👤 <b>${name}</b>`,
-    `🆔 <code>${userId}</code>`,
-    `📅 Ariza: ${formatTashkent(row?.requested_at ?? user.registered_at)}`,
-    `${labels[state]}${row?.expires_at ? ` · ${formatTashkent(row.expires_at)}` : ""}`,
+    newRegistration ? "📥 <b>Yangi a’zolik arizasi</b>" : "👥 <b>O‘quvchi profili</b>",
+    "",
+    `👤 ${name}`,
+    `🆔 Telegram ID: <code>${userId}</code>`,
+    `📅 Ariza sanasi: ${date}`,
+    `🕒 Vaqti: ${clock}`,
+    `🔒 Holat: ${labels[state]}`,
+    ...(row?.expires_at ? [`⏳ Obuna muddati: ${formatTashkent(row.expires_at)}`] : []),
   ];
   await sendMessage(chatId, details.join("\n"), {
     parse_mode: "HTML",
@@ -92,16 +97,16 @@ export async function notifySubscriptionAdmins(userId: number) {
   }
 }
 
-const backButton = { text: "🛠 Admin menyusi", callback_data: "sub:menu" };
+const backButton = { text: "⬅️ Admin menyusi", callback_data: "sub:menu" };
 
 async function showAdminMenu(chatId: number) {
-  await sendMessage(chatId, "🛠 <b>Ark Education | Tarix</b>\nSuper admin menyusi\n\nArizalar, obunalar va o‘quvchi profillarini boshqaring.", {
+  await sendMessage(chatId, "⚙️ <b>Ark Education | Tarix</b>\n\nSuper admin menyusi", {
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: [
       [{ text: "📥 Yangi arizalar", callback_data: "sub:list:pending:0" }],
       [{ text: "💳 Faol obunalar", callback_data: "sub:list:paid:0" }, { text: "⏳ 7 kunda tugaydi", callback_data: "sub:list:soon:0" }],
       [{ text: "🎓 Markaz o‘quvchilari", callback_data: "sub:list:center:0" }],
-      [{ text: "🔎 Foydalanuvchini qidirish", callback_data: "sub:search" }],
+      [{ text: "🔍 O‘quvchini qidirish", callback_data: "sub:search" }],
     ] },
   });
 }
@@ -118,15 +123,15 @@ async function showSearchResults(chatId: number, input: string) {
     const term = words[0];
     filters.or = `(first_name.ilike.*${term}*,last_name.ilike.*${term}*,telegram_username.ilike.*${term}*)`;
   } else {
-    await sendMessage(chatId, "🔎 Qidiruv uchun ism, @username yoki Telegram ID yozing.", { reply_markup: { inline_keyboard: [[backButton]] } });
+    await sendMessage(chatId, "🔍 Qidiruv uchun ism, @username yoki Telegram ID yozing.", { reply_markup: { inline_keyboard: [[backButton]] } });
     return;
   }
   const users = await dbSelect<HistoryUser>("history_users", filters);
-  await sendMessage(chatId, users.length ? "🔎 <b>Qidiruv natijalari</b>\nProfilni tanlang." : "⚠️ Foydalanuvchi topilmadi.", {
+  await sendMessage(chatId, users.length ? "🔍 <b>Qidiruv natijalari</b>\nProfilni tanlang." : "⚠️ Foydalanuvchi topilmadi.", {
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: [
       ...users.map((user) => [{ text: `👤 ${user.first_name} ${user.last_name} · ${user.telegram_user_id}`, callback_data: `sub:profile:${user.telegram_user_id}` }]),
-      [{ text: "🔎 Qayta qidirish", callback_data: "sub:search" }, backButton],
+      [{ text: "🔍 Qayta qidirish", callback_data: "sub:search" }, backButton],
     ] },
   });
 }
@@ -146,7 +151,7 @@ export async function handleSubscriptionAdmin(update: any, isCallback: boolean) 
   const { isSuperAdmin } = await getAdminAccess(userId, getEnv().ADMIN_TELEGRAM_IDS);
   if (!isSuperAdmin) {
     if (isCallback) await answerCallbackQuery(update.id, "Bu amal faqat super adminlar uchun.");
-    else await sendMessage(chat.id, "⛔️ Bu bo‘lim faqat super adminlar uchun.");
+    else await sendMessage(chat.id, "🔒 Bu bo‘lim faqat super adminlar uchun.");
     return true;
   }
 
@@ -163,7 +168,7 @@ export async function handleSubscriptionAdmin(update: any, isCallback: boolean) 
     await answerCallbackQuery(update.id, "");
     await setAdminState(userId, "idle", input === "sub:search" ? { subscriptionSearch: true } : {});
     if (input === "sub:menu") await showAdminMenu(chat.id);
-    else await sendMessage(chat.id, "🔎 Ism-familiya, @username yoki Telegram ID yuboring.", {
+    else await sendMessage(chat.id, "🔍 Ism-familiya, @username yoki Telegram ID yuboring.", {
       reply_markup: { inline_keyboard: [[{ ...backButton, text: "❌ Bekor qilish" }]] },
     });
     return true;
@@ -196,7 +201,7 @@ export async function handleSubscriptionAdmin(update: any, isCallback: boolean) 
       reply_markup: { inline_keyboard: [
         ...visible.map((user) => [{ text: `👤 ${user.first_name} ${user.last_name}`, callback_data: `sub:profile:${user.telegram_user_id}` }]),
         ...(offset > 0 ? [[{ text: "⬅️ Oldingi", callback_data: `sub:list:${section}:${Math.max(0, offset - 5)}` }]] : []),
-        ...(rows.length > 5 ? [[{ text: "➡️ Keyingi", callback_data: `sub:list:${section}:${offset + 5}` }]] : []),
+        ...(rows.length > 5 ? [[{ text: "Keyingi", callback_data: `sub:list:${section}:${offset + 5}` }]] : []),
         [backButton],
       ] },
     });
@@ -216,7 +221,7 @@ export async function handleSubscriptionAdmin(update: any, isCallback: boolean) 
       await sendMessage(chat.id, `⚠️ <b>${escapeHtml(profile.first_name + " " + profile.last_name)}</b> o‘chirilsinmi?\n\nProfil nofaol bo‘ladi va kirish ruxsati bekor qilinadi. Test natijalari saqlanib qoladi.`, {
         parse_mode: "HTML",
         reply_markup: { inline_keyboard: [
-          [{ text: "🗑 O‘chirishni tasdiqlash", callback_data: `sub:confirm-remove:${target}` }],
+          [{ text: "🗑️ O‘chirishni tasdiqlash", callback_data: `sub:confirm-remove:${target}` }],
           [{ text: "❌ Bekor qilish", callback_data: `sub:profile:${target}` }],
         ] },
       });

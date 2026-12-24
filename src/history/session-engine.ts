@@ -37,7 +37,7 @@ export async function startSession(quizId: number, groupId: number, adminId: num
     started_at: new Date().toISOString(),
   });
   const session = rows[0];
-  await sendMessage(group.telegram_chat_id, `🏛 <b>${escapeHtml(quiz.title)}</b>\n\nQuiz boshlandi! ${questions.length} ta savol. Har bir savol uchun ${quiz.default_time_limit} soniya.`, { parse_mode: "HTML" });
+  await sendMessage(group.telegram_chat_id, `🏛️ <b>${escapeHtml(quiz.title)}</b>\n\nQuiz boshlandi! ${questions.length} ta savol. Har bir savol uchun ${quiz.default_time_limit} soniya.`, { parse_mode: "HTML" });
   await openQuestion(session.id);
   return session;
 }

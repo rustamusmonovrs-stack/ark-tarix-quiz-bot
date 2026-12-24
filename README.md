@@ -60,15 +60,20 @@ This registers `/api/telegram/webhook` with Telegram and subscribes to messages,
 
 ## Premium custom emoji
 
-Messages are written with ordinary emoji. `sendMessage` upgrades every emoji that exists in the public
-pack named by `PREMIUM_PACK` (`src/lib/telegram-premium-emoji.ts`) to a Telegram custom emoji: `<tg-emoji>`
-in text, `icon_custom_emoji_id` on inline buttons. The IDs are read from Telegram with `getStickerSet` once
-per server instance; none are stored in the code. If the pack is unavailable or Telegram refuses, the same
-message is sent with ordinary emoji.
-Telegram allows this in ordinary chats only while the **owner of the bot has Telegram Premium**.
+The owner chose 30 custom emoji. They live in one registry, `PREMIUM_EMOJI` in
+`src/lib/telegram-premium-emoji.ts` (emoji, string ID, meaning). Messages are written with those ordinary
+emoji; `sendMessage` turns them into `<tg-emoji>` in text and `icon_custom_emoji_id` on inline buttons.
 
-A super admin can send `/emoji` to the bot: the bot sends one sample message to that
-admin only, reports whether Telegram accepted the custom emoji and lists the emoji the pack does not have.
+- Once per server instance `getCustomEmojiStickers` confirms the IDs. An ID Telegram does not know keeps its
+  ordinary emoji. If the check fails, all messages use ordinary emoji and the check repeats after 10 minutes.
+- Only a 400 answer, which proves nothing was delivered, is re-sent with ordinary emoji. Timeouts, 403, 429 and
+  messages delivered without their icons are never sent twice.
+- Telegram allows custom emoji in ordinary chats only while the **owner of the bot has Telegram Premium**.
+- A new emoji in a message must first be added to the registry; a test enforces this. The only exceptions are
+  the medals 🥇🥈🥉 in group quiz results.
+
+A super admin can send `/emoji` to the bot. It sends a sample to that admin only and reports how many IDs are
+valid, which are not, and how many icons Telegram really kept.
 
 ## Refreshing the menu button of existing users
 

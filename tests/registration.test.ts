@@ -14,7 +14,7 @@ test("registration migration creates users and registration states", async () =>
 test("registration copy uses the polished Ark Education wording and Rustam/Usmonov examples", async () => {
   const { registrationFirstNameText, registrationLastNameText, registrationCompleteText, welcomeText } = await import("../src/history/ui.ts");
   assert.match(registrationFirstNameText(), /Ark Education \| Tarix/);
-  assert.match(registrationFirstNameText(), /Ark Education’ning Tarix platformasiga xush kelibsiz!/);
+  assert.match(registrationFirstNameText(), /Ark Education \| Tarix/);
   assert.match(registrationFirstNameText(), /Platformadan foydalanish uchun avval qisqa ro‘yxatdan o‘ting/);
   assert.match(registrationFirstNameText(), /<code>Rustam<\/code>/);
   assert.doesNotMatch(registrationFirstNameText(), /Zuhriddin/);
@@ -26,7 +26,7 @@ test("registration copy uses the polished Ark Education wording and Rustam/Usmon
 
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /Rustam Usmonov/);
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /Ro‘yxatdan o‘tish muvaffaqiyatli yakunlandi/);
-  assert.match(registrationCompleteText("Rustam", "Usmonov"), /Ark Education’ning Tarix platformasiga xush kelibsiz!/);
+  assert.match(registrationCompleteText("Rustam", "Usmonov"), /muvaffaqiyatli yakunlandi/);
   assert.match(registrationCompleteText("Rustam", "Usmonov"), /<b>Platforma<\/b> tugmasi/);
   assert.doesNotMatch(registrationCompleteText("Rustam", "Usmonov"), /Ilovani ochish/);
 
@@ -47,7 +47,7 @@ test("registration asks for confirmation before saving the student", async () =>
     const menu = (ui as any).registrationConfirmationMenu();
     assert.deepEqual(menu.reply_markup.inline_keyboard, [[
       { text: "✅ Tasdiqlash", callback_data: "registration:confirm" },
-      { text: "✏️ Tahrirlash", callback_data: "registration:edit" },
+      { text: "📝 Tahrirlash", callback_data: "registration:edit" },
     ]]);
   }
 
